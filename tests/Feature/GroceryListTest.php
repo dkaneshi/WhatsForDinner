@@ -14,7 +14,6 @@ use App\Models\User;
 use App\Models\WeeklyPlan;
 use App\ProteinCategory;
 use App\WeeklyPlanEntrySlot;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 
@@ -319,8 +318,8 @@ test('grocery item actions are isolated to the active family grocery list', func
         ->assertSee('Apples')
         ->assertDontSee('Private Apples');
 
-    expect(fn () => $component->call('toggleItem', $privateItem->id))
-        ->toThrow(ModelNotFoundException::class);
+    $component->call('toggleItem', $privateItem->id)
+        ->assertNotFound();
 
     expect($privateItem->fresh()->is_checked)->toBeFalse()
         ->and($privateItem->fresh()->is_suppressed)->toBeFalse();

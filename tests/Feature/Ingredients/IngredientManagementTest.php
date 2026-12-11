@@ -5,7 +5,6 @@ use App\Models\Family;
 use App\Models\Ingredient;
 use App\Models\User;
 use App\ProteinCategory;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Livewire;
 
 test('users without a family are redirected to family setup', function () {
@@ -222,8 +221,8 @@ test('ingredient records and actions are isolated to the active family', functio
         ->assertSee('Visible Ingredient')
         ->assertDontSee('Private Ingredient');
 
-    expect(fn () => $component->call('startEditing', $privateIngredient->id))
-        ->toThrow(ModelNotFoundException::class);
+    $component->call('startEditing', $privateIngredient->id)
+        ->assertNotFound();
 
     expect($privateIngredient->fresh())->not->toBeNull();
 });

@@ -6,7 +6,6 @@ use App\Models\Family;
 use App\Models\Ingredient;
 use App\Models\User;
 use App\ProteinCategory;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
@@ -368,8 +367,8 @@ test('dish records and actions are isolated from other families', function () {
         ->test('pages::dishes')
         ->assertDontSee('Private Dish');
 
-    expect(fn () => $component->call('archiveDish', $privateDish->id))
-        ->toThrow(ModelNotFoundException::class);
+    $component->call('archiveDish', $privateDish->id)
+        ->assertNotFound();
 
     expect($privateDish->refresh()->archived_at)->toBeNull()
         ->and($family->ingredients()->whereKey($mainProtein->id)->exists())->toBeTrue();
